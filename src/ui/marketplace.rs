@@ -120,19 +120,19 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         );
     };
     ui.add_space(8.0);
-    if ui.available_width() > 520.0 {
-        ui.horizontal(|ui| {
-            if !app.settings.sidebar_visible {
-                let (rect, _) = ui.allocate_exact_size(vec2(84.0, 30.0), Sense::hover());
-                widgets::tame_mark(ui, rect);
-            }
-            theme::text(ui, title.as_ref(), theme::bold(28.0), p.text);
+    // Keep the wordmark with the heading when search moves to a second row.
+    let inline = ui.available_width() > 520.0;
+    ui.horizontal_wrapped(|ui| {
+        let (rect, _) = ui.allocate_exact_size(vec2(84.0, 30.0), Sense::hover());
+        widgets::tame_mark(ui, rect);
+        theme::text(ui, title.as_ref(), theme::bold(28.0), p.text);
+        if inline {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 search(ui, &mut filter.query)
             });
-        });
-    } else {
-        theme::text(ui, title.as_ref(), theme::bold(28.0), p.text);
+        }
+    });
+    if !inline {
         search(ui, &mut filter.query);
     }
     ui.add_space(6.0);
