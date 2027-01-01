@@ -42,7 +42,7 @@ brew trust --cask tame-gg/tap/spotifast
 brew install --cask tame-gg/tap/spotifast
 ```
 
-The [0.19.0 build](https://github.com/tame-gg/homebrew-tap/releases/tag/spotifast-0.19.0) is ad-hoc signed and has not been notarized by Apple. If macOS blocks the first launch, [review the app in Privacy & Security](https://support.apple.com/guide/mac-help/mh40616/mac).
+The [macOS build](https://github.com/tame-gg/homebrew-tap/releases/tag/spotifast-0.19.0-2) is signed by LunarLabs LLC and notarized by Apple. To upgrade an existing Homebrew installation, run `brew upgrade --cask tame-gg/tap/spotifast`.
 
 ### Build from source
 
