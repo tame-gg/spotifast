@@ -131,6 +131,10 @@ fn go_to(locale: Locale) -> Vec<(String, Page)> {
         (gettext(locale, "Albums").into_owned(), Page::Albums),
         (gettext(locale, "Artists").into_owned(), Page::Artists),
         (gettext(locale, "Podcasts").into_owned(), Page::Podcasts),
+        (
+            gettext(locale, "Marketplace").into_owned(),
+            Page::Marketplace,
+        ),
     ]
 }
 
@@ -677,7 +681,8 @@ mod tests {
                 "Queue",
                 "Albums",
                 "Artists",
-                "Podcasts"
+                "Podcasts",
+                "Marketplace"
             ]
         );
         app.backend.shutdown();

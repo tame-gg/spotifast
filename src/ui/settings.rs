@@ -5,7 +5,7 @@ use egui::{Align, CornerRadius, Frame, Layout, Margin, Stroke, Vec2, vec2};
 use crate::api::models::pick_image;
 use crate::app::App;
 use crate::i18n::{gettext, ngettext, pgettext};
-use crate::model::{Action, Dialog};
+use crate::model::{Action, Dialog, Page};
 use crate::settings::{LanguageChoice, ProxyMode, ThemeChoice};
 use crate::theme::{self, Icon, Palette};
 use crate::winamp::SkinKind;
@@ -1212,7 +1212,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     let player_bar_vis_click = gettext(locale, "Click player bar to change visualizer");
     // Follow system's own light and dark palettes. Omarchy's palette already
     // follows the desktop, so they are offered only without it.
-    let show_pair = app.settings.custom_theme.is_none()
+    let show_pair = app.settings.marketplace.scheme().is_none()
+        && app.settings.custom_theme.is_none()
         && app.settings.theme == ThemeChoice::System
         && !app.custom_themes.follows_omarchy();
     let pair_row = |base: fastframe_theme::Base| {
@@ -1353,10 +1354,16 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                         ui.spacing_mut().item_spacing.y = gap;
                         let selected = app
                             .settings
-                            .custom_theme
-                            .as_deref()
-                            .map(|filename| fastframe_theme::display_name(filename).into())
-                            .unwrap_or_else(|| app.settings.theme.label(locale));
+                            .marketplace
+                            .scheme()
+                            .map(|s| s.name.clone())
+                            .unwrap_or_else(|| {
+                                app.settings
+                                    .custom_theme
+                                    .as_deref()
+                                    .map(|filename| fastframe_theme::display_name(filename).into())
+                                    .unwrap_or_else(|| app.settings.theme.label(locale))
+                            });
                         let response = egui::ComboBox::from_id_salt("appearance_theme")
                             .selected_text(selected.as_ref())
                             .width(200.0_f32.min(ui.available_width()))
@@ -1364,7 +1371,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                                 for choice in ThemeChoice::ALL {
                                     if ui
                                         .selectable_label(
-                                            app.settings.custom_theme.is_none()
+                                            app.settings.marketplace.scheme().is_none()
+                                                && app.settings.custom_theme.is_none()
                                                 && app.settings.theme == choice,
                                             choice.label(locale).as_ref(),
                                         )
@@ -1373,14 +1381,24 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                                         app.actions.push(Action::SetTheme(choice));
                                     }
                                 }
+                                if ui
+                                    .selectable_label(
+                                        app.settings.marketplace.scheme().is_some(),
+                                        gettext(locale, "Marketplace").as_ref(),
+                                    )
+                                    .clicked()
+                                {
+                                    app.actions.push(Action::Open(Page::Marketplace));
+                                }
                                 if app.custom_themes.picker_themes().next().is_some() {
                                     ui.separator();
                                 }
                                 for theme in app.custom_themes.picker_themes() {
                                     if ui
                                         .selectable_label(
-                                            app.settings.custom_theme.as_deref()
-                                                == Some(theme.filename.as_str()),
+                                            app.settings.marketplace.scheme().is_none()
+                                                && app.settings.custom_theme.as_deref()
+                                                    == Some(theme.filename.as_str()),
                                             fastframe_theme::display_name(&theme.filename),
                                         )
                                         .clicked()
@@ -2518,7 +2536,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         ),
         RowText::new(
             format!("{check_for_updates} {checking} {release_notes}"),
-            format!("{keyboard_shortcuts} {source_code} fastframe"),
+            format!("{keyboard_shortcuts} {source_code} fastframe tame.gg Marketplace"),
         ),
     ];
     if section_matches(&needle, &about, &about_rows) {
@@ -2576,8 +2594,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 if theme::soft_button(ui, &palette, Some(Icon::ExternalLink), &source_code, false)
                     .clicked()
                 {
-                    ui.ctx()
-                        .open_url(egui::OpenUrl::new_tab(env!("CARGO_PKG_REPOSITORY")));
+                    ui.ctx().open_url(egui::OpenUrl::new_tab(widgets::FORK_URL));
                 }
                 // fastframe is a name, so the label stays untranslated.
                 if theme::soft_button(ui, &palette, Some(Icon::ExternalLink), "fastframe", false)
@@ -2587,6 +2604,18 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 }
             });
             ui.add_space(14.0);
+            ui.horizontal_wrapped(|ui| {
+                let (rect, _) = ui.allocate_exact_size(vec2(84.0, 30.0), egui::Sense::hover());
+                widgets::tame_mark(ui, rect);
+                let credit = gettext(locale, "Fork and marketplace by tame.gg");
+                if theme::link(ui, credit.as_ref(), theme::semibold(13.0), palette.text)
+                    .on_hover_text(widgets::TAME_URL)
+                    .clicked()
+                {
+                    app.actions
+                        .push(Action::OpenUrl(widgets::TAME_URL.to_owned()));
+                }
+            });
             if widgets::credit(ui, &palette, locale) {
                 app.actions
                     .push(Action::OpenUrl(widgets::AUTHOR_URL.to_owned()));

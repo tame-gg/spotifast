@@ -1769,6 +1769,9 @@ pub fn apply_flags(app: &mut App, page: Option<&str>, show: Option<&str>) {
                 app.settings.theme = crate::settings::ThemeChoice::Light;
                 app.actions.push(Action::SettingsChanged);
             }
+            "about" => app.winamp.demo_settings_filter = Some("tame.gg".into()),
+            "spicy" => app.settings.marketplace.lyrics = crate::marketplace::LyricsStyle::Spicy,
+            "silk" => app.settings.marketplace.lyrics = crate::marketplace::LyricsStyle::Silk,
             "dark" => {
                 app.settings.theme = crate::settings::ThemeChoice::Dark;
                 app.actions.push(Action::SettingsChanged);
@@ -5041,6 +5044,7 @@ mod tests {
         let (ctx, mut app) = accessible_app("about-credit");
         settings_text(&ctx, &mut app, "Rust");
         let texts = view_frame(&ctx, &mut app, vec![], crate::ui::settings::show);
+        assert!(texts.iter().any(|(text, _)| text.contains("tame.gg")));
         assert!(
             texts
                 .iter()
@@ -7972,6 +7976,50 @@ mod tests {
         );
         assert!(app.actions.iter().any(|action| matches!(action,
             Action::OpenUrl(url) if url == "https://spotifast.rocks/settings-and-files/#custom-themes")));
+        app.backend.shutdown();
+    }
+
+    #[test]
+    fn marketplace_switches_native_styles_and_restores_the_palette() {
+        use crate::marketplace::{LyricsStyle, SCHEMES};
+        let (ctx, mut app) = accessible_app("marketplace-toggles");
+        app.open(Page::Marketplace);
+        for _ in 0..3 {
+            view_frame(&ctx, &mut app, vec![], App::frame_ui);
+        }
+        let prior = app.palette;
+        let click = |app: &mut App, label: &str| {
+            let text = view_frame(&ctx, app, vec![], App::frame_ui);
+            let at = sidebar_text(&text, label).center();
+            view_frame(
+                &ctx,
+                app,
+                pointer_click(at, egui::PointerButton::Primary),
+                App::frame_ui,
+            );
+        };
+        click(&mut app, "Spicy Glow");
+        assert_eq!(app.settings.marketplace.lyrics, LyricsStyle::Spicy);
+        click(&mut app, "Silk");
+        assert_eq!(app.settings.marketplace.lyrics, LyricsStyle::Silk);
+        click(&mut app, "Themes");
+        click(&mut app, "Catppuccin Mocha");
+        assert_eq!(app.palette, SCHEMES[0].palette());
+        click(&mut app, "Catppuccin Mocha");
+        assert_eq!(app.palette, prior);
+        click(&mut app, "Extensions");
+        click(&mut app, "Volume percentage");
+        click(&mut app, "Time remaining");
+        assert!(app.settings.marketplace.volume && app.settings.marketplace.remaining);
+        click(&mut app, "Active  3");
+        let text = view_frame(&ctx, &mut app, vec![], App::frame_ui);
+        assert!(
+            !text
+                .iter()
+                .any(|(label, _)| label == "Spicy Glow" || label == "Music only")
+        );
+        click(&mut app, "Silk");
+        assert_eq!(app.settings.marketplace.lyrics, LyricsStyle::Classic);
         app.backend.shutdown();
     }
 

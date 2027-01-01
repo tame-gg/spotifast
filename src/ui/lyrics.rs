@@ -4,6 +4,7 @@ use egui::{Align, Color32, Frame, Layout, Margin, Rect, Sense, UiBuilder, pos2, 
 
 use crate::app::{App, NowPlaying};
 use crate::i18n::{gettext, pgettext};
+use crate::marketplace::LyricsStyle;
 use crate::model::{Action, Loadable, LyricsPosition, Page};
 use crate::theme::{self, Icon};
 
@@ -297,8 +298,99 @@ fn repaint_while_filling(
 /// word, `bright` once it has.
 #[derive(Clone, Copy)]
 struct Filling {
+    style: LyricsStyle,
     quiet: Color32,
     bright: Color32,
+}
+
+/// Move only the shaped glyphs of the word currently being sung. The
+/// surrounding layout (including hit targets and scroll anchors) stays put.
+/// Byte clusters keep accents and multi-byte letters with their base glyph.
+fn animate_word(
+    galley: &mut std::sync::Arc<egui::Galley>,
+    line: &crate::lyrics::Line,
+    until_ms: Option<u32>,
+    position_ms: u32,
+    colours: Filling,
+) {
+    let Some((index, word)) = line
+        .words
+        .iter()
+        .enumerate()
+        .rev()
+        .find(|(_, word)| word.at_ms < position_ms)
+    else {
+        return;
+    };
+    let fill = word_fill(
+        word.at_ms,
+        word_until(line, index, until_ms, false),
+        position_ms,
+    );
+    if fill >= 1.0 {
+        return;
+    }
+    let span = word.start..line.word_end(index);
+    let pulse = (std::f32::consts::PI * fill).sin();
+    let silk = colours.style == LyricsStyle::Silk;
+    let galley = std::sync::Arc::make_mut(galley);
+    for placed in &mut galley.rows {
+        let row = &placed.row;
+        let Some(first) = row
+            .glyphs
+            .iter()
+            .position(|g| span.contains(&(g.cluster as usize)))
+        else {
+            continue;
+        };
+        let last = row
+            .glyphs
+            .iter()
+            .rposition(|g| span.contains(&(g.cluster as usize)) && !g.chr.is_whitespace())
+            .unwrap_or(first);
+        let left = row.glyphs[first].pos.x;
+        let right = row.glyphs[last].pos.x + row.glyphs[last].advance_width;
+        let lift = row.size.y * pulse * if silk { 0.095 } else { 0.055 };
+        let row = std::sync::Arc::make_mut(&mut placed.row);
+        let visuals = &mut row.visuals;
+        for i in first..=last {
+            let end = row
+                .glyphs
+                .get(i + 1)
+                .map_or(visuals.glyph_vertex_range.end, |g| g.first_vertex as usize);
+            let glyph = &mut row.glyphs[i];
+            glyph.pos.y -= lift;
+            for v in &mut visuals.mesh.vertices[glyph.first_vertex as usize..end] {
+                v.pos.y -= lift;
+                if !glyph.is_color {
+                    let x = ((v.pos.x - left) / (right - left).max(1.0)).clamp(0.0, 1.0);
+                    let edge = if silk { 0.35 } else { 0.15 };
+                    let amount = ((1.0 + edge) * fill - x) / edge;
+                    let hot = if silk {
+                        colours.bright
+                    } else {
+                        blend(colours.bright, Color32::WHITE, pulse * 0.8)
+                    };
+                    v.color = blend(colours.quiet, hot, amount);
+                }
+            }
+        }
+        visuals.mesh_bounds.min.y -= lift;
+        galley.mesh_bounds.min.y = galley
+            .mesh_bounds
+            .min
+            .y
+            .min(placed.pos.y + visuals.mesh_bounds.min.y);
+    }
+}
+
+fn highlight(style: LyricsStyle, palette: &theme::Palette, default: Color32) -> Color32 {
+    match style {
+        LyricsStyle::Classic => default,
+        LyricsStyle::Spicy if palette.dark => Color32::from_rgb(255, 206, 145),
+        LyricsStyle::Spicy => Color32::from_rgb(183, 54, 31),
+        LyricsStyle::Silk => palette.text,
+    }
 }
 
 /// The line laid out word by word, each word taking `bright` as the song
@@ -355,7 +447,11 @@ fn sung_galley(
             },
         );
     }
-    Some(painter.layout_job(job))
+    let mut galley = painter.layout_job(job);
+    if colours.style != LyricsStyle::Classic && !reduced {
+        animate_word(&mut galley, line, until_ms, position_ms, colours);
+    }
+    Some(galley)
 }
 
 pub fn side_panel(app: &mut App, ui: &mut egui::Ui) {
@@ -528,6 +624,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui) {
         Loadable::Loaded(Some(lyrics)) => lyrics.clone(),
     };
 
+    let style = app.settings.marketplace.lyrics;
     let active = lyrics.active_line(now.position_ms);
     let position = lyrics_position(lyrics.synced, active, now.position_ms, now.duration_ms);
     let follow = app.lyrics_following && app.lyrics_line_shown != Some(position);
@@ -564,8 +661,8 @@ fn contents(app: &mut App, ui: &mut egui::Ui) {
                     is_active,
                     crate::motion::seconds(ui.ctx(), LIGHT_UP_SECONDS),
                 );
-                let color = blend(quiet, palette.accent, lit);
-                let font = if lit > 0.5 {
+                let color = blend(quiet, highlight(style, &palette, palette.accent), lit);
+                let font = if lit > 0.5 || style != LyricsStyle::Classic {
                     theme::bold(LINE_SIZE)
                 } else {
                     theme::regular(LINE_SIZE)
@@ -590,6 +687,11 @@ fn contents(app: &mut App, ui: &mut egui::Ui) {
                     font.clone(),
                     ui.available_width(),
                     Filling {
+                        style: if is_active {
+                            style
+                        } else {
+                            LyricsStyle::Classic
+                        },
                         quiet,
                         bright: color,
                     },
@@ -1153,6 +1255,65 @@ fn background(app: &mut App, ui: &mut egui::Ui, rect: Rect) {
         let [top, bottom] = veil.map(Color32::from_black_alpha);
         painter.add(widgets::vertical_gradient(rect, top, bottom));
     }
+    let style = app.settings.marketplace.lyrics;
+    if style != LyricsStyle::Classic {
+        let now = app.now_playing();
+        let moving = !crate::motion::reduced(ui.ctx()) && app.visualiser_fps().is_some();
+        let phase = if moving {
+            now.as_ref().map_or(0.0, |n| n.position_ms as f32 * 0.00018)
+        } else {
+            0.0
+        };
+        if moving && now.is_some_and(|n| n.playing) {
+            theme::visualiser_frame(
+                ui.ctx(),
+                app.visualiser_fps()
+                    .map(|fps| if fps == 0 { 24 } else { fps.min(24) }),
+            );
+        }
+        let tint = app
+            .now_playing_palette()
+            .and_then(|colors| colors.first())
+            .map(|&[r, g, b]| Color32::from_rgb(r, g, b));
+        painter.add(wash(rect, style, tint, phase));
+    }
+}
+
+/// Soft pools of colour over the existing blurred cover. Use a small mesh
+/// instead of creating a texture every frame. Motion follows the playhead.
+fn wash(rect: Rect, style: LyricsStyle, art: Option<Color32>, phase: f32) -> egui::Mesh {
+    let (base, glow) = if style == LyricsStyle::Spicy {
+        (
+            Color32::from_rgb(67, 12, 43),
+            Color32::from_rgb(202, 58, 25),
+        )
+    } else {
+        (
+            Color32::from_rgb(30, 24, 77),
+            Color32::from_rgb(123, 84, 187),
+        )
+    };
+    let glow = art.map_or(glow, |color| blend(glow, color, 0.38));
+    let mut mesh = egui::Mesh::default();
+    let focus = pos2(
+        0.55 + 0.30 * phase.cos(),
+        0.38 + 0.25 * (phase * 1.35).sin(),
+    );
+    const N: u32 = 14;
+    for y in 0..=N {
+        for x in 0..=N {
+            let point = pos2(x as f32 / N as f32, y as f32 / N as f32);
+            let strength = (1.0 - point.distance_sq(focus) * 1.8).max(0.0).powi(2);
+            let color = blend(base, glow, strength).gamma_multiply(0.54 - 0.18 * point.y);
+            mesh.colored_vertex(rect.lerp_inside(point.to_vec2()), color);
+            if x < N && y < N {
+                let i = y * (N + 1) + x;
+                mesh.add_triangle(i, i + 1, i + N + 1);
+                mesh.add_triangle(i + 1, i + N + 2, i + N + 1);
+            }
+        }
+    }
+    mesh
 }
 
 /// How much of its light the backdrop keeps at the top of the view and at
@@ -1342,6 +1503,7 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
         Loadable::Loaded(Some(lyrics)) => lyrics.clone(),
     };
 
+    let style = app.settings.marketplace.lyrics;
     let active = lyrics.active_line(now.position_ms);
     let position = lyrics_position(lyrics.synced, active, now.position_ms, now.duration_ms);
     // A Follow click resets the remembered position after drawing. Other frames
@@ -1361,8 +1523,21 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
         });
     let following = app.lyrics_following && !manual_scroll;
     let follow = following && app.lyrics_line_shown != Some(position);
-    let animation = crate::motion::scroll(ui.ctx(), 0.45);
-    let size = (ui.available_width() * 0.046).clamp(28.0, 42.0);
+    let animation = crate::motion::scroll(
+        ui.ctx(),
+        if style == LyricsStyle::Silk {
+            0.65
+        } else {
+            0.45
+        },
+    );
+    let size = (ui.available_width()
+        * if style == LyricsStyle::Silk {
+            0.054
+        } else {
+            0.046
+        })
+    .clamp(28.0, 42.0);
     // The line being sung takes the theme's accent, though the view is
     // always dark, and grows; each line wraps
     // for its full size all along, so growing can't rewrap its words.
@@ -1411,7 +1586,7 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
                     crate::motion::seconds(ui.ctx(), 0.3),
                 );
                 let color = if lyrics.synced {
-                    blend(quiet, app.palette.accent, lit)
+                    blend(quiet, highlight(style, &palette, app.palette.accent), lit)
                 } else {
                     palette.text
                 };
@@ -1443,6 +1618,11 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
                     font.clone(),
                     wrap,
                     Filling {
+                        style: if is_active {
+                            style
+                        } else {
+                            LyricsStyle::Classic
+                        },
                         quiet,
                         bright: color,
                     },
@@ -1478,7 +1658,11 @@ fn fullscreen_contents(app: &mut App, ui: &mut egui::Ui) {
                 if is_active && follow {
                     show_sung_line(ui, rect, Some(animation));
                 }
-                ui.add_space(FULLSCREEN_LINE_GAP);
+                ui.add_space(if style == LyricsStyle::Silk {
+                    FULLSCREEN_LINE_GAP * 1.25
+                } else {
+                    FULLSCREEN_LINE_GAP
+                });
             }
             // Words without timing can only be followed by the clock: sit
             // at the part of the text the song is probably at.
@@ -1713,6 +1897,34 @@ mod tests {
 
     /// A line asks for frames only while one of its words is filling: before
     /// a word it waits for it, and once they are all sung it is still.
+    #[test]
+    fn active_word_lifts_without_reflow_or_touching_its_neighbour() {
+        let ctx = egui::Context::default();
+        let lyrics = crate::lyrics::parse_lrc("[00:00.00]<00:00.00>café <00:01.00>moon");
+        use super::{Color32, Filling, LyricsStyle, animate_word};
+        crate::theme::install(&ctx);
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            let original = line_of(ui, &lyrics[0].text, 24.0);
+            let mut sung = original.clone();
+            let colours = Filling {
+                style: LyricsStyle::Silk,
+                quiet: Color32::GRAY,
+                bright: Color32::WHITE,
+            };
+            animate_word(&mut sung, &lyrics[0], Some(2000), 1500, colours);
+            assert_eq!(sung.size(), original.size());
+            let a = &original.rows[0].glyphs;
+            let b = &sung.rows[0].glyphs;
+            assert_eq!(a[0].pos, b[0].pos);
+            assert!(a.last().unwrap().pos.y > b.last().unwrap().pos.y);
+            let mut ended = original.clone();
+            animate_word(&mut ended, &lyrics[0], Some(2000), 2100, colours);
+            assert_eq!(ended, original);
+        })
+        .textures_delta
+        .clear();
+    }
+
     #[test]
     fn a_line_asks_for_frames_only_while_a_word_fills() {
         let ms = std::time::Duration::from_millis;

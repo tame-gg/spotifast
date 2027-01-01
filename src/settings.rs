@@ -291,6 +291,8 @@ pub struct Settings {
     /// The folder, searched with its subfolders, that a playlist's
     /// `spotify:local:` songs play from; `None` plays none.
     pub local_files_folder: Option<String>,
+    #[serde(skip_serializing_if = "crate::marketplace::Selection::is_empty")]
+    pub marketplace: crate::marketplace::Selection,
     pub theme: ThemeChoice,
     /// The interface language; older files without it follow the system.
     pub language: LanguageChoice,
@@ -516,6 +518,7 @@ impl Default for Settings {
             audio_buffer_ms: default_buffer_ms(),
             audio_cache: true,
             audio_cache_mb: 1024,
+            marketplace: Default::default(),
             theme: ThemeChoice::System,
             language: LanguageChoice::System,
             custom_theme: None,
@@ -615,6 +618,9 @@ impl Settings {
     /// The one palette shown whatever the system's appearance: a chosen
     /// palette file, or Omarchy's while Follow system follows it.
     pub(crate) fn fixed_palette(&self) -> Option<crate::theme::Palette> {
+        if let Some(scheme) = self.marketplace.scheme() {
+            return Some(scheme.palette());
+        }
         let theme = if self.custom_theme.is_some() {
             self.custom_theme_cache.as_ref()
         } else if self.theme == ThemeChoice::System {

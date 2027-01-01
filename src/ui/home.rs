@@ -52,7 +52,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     }
     new_releases(app, ui);
     recently_played(app, ui);
-    podcasts(app, ui);
+    if !app.settings.marketplace.music_home {
+        podcasts(app, ui);
+    }
     top_artists(app, ui);
     top_tracks(app, ui);
     if app.settings.home.recommendations.visible {
@@ -146,6 +148,9 @@ fn quick_access_tiles(app: &App) -> Vec<Tile> {
                 })
             }
             Some((uri, id)) if uri.starts_with("spotify:show:") => {
+                if app.settings.marketplace.music_home {
+                    continue;
+                }
                 app.known_show(id).map(|show| Tile {
                     image: pick_image(&show.images, tile_art).map(str::to_string),
                     name: show.name.clone(),

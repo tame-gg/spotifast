@@ -1022,7 +1022,14 @@ fn transport(app: &mut App, ui: &mut egui::Ui, now: Option<&NowPlaying>, region:
     ui.painter().text(
         pos2(slider_left + slider_width + 8.0, row_cy),
         egui::Align2::LEFT_CENTER,
-        util::format_duration_ms(duration),
+        if app.settings.marketplace.remaining && duration > 0 {
+            format!(
+                "−{}",
+                util::format_duration_ms(duration.saturating_sub(shown_position))
+            )
+        } else {
+            util::format_duration_ms(duration)
+        },
         theme::regular(11.5),
         time_color,
     );
@@ -1090,13 +1097,27 @@ fn extras(app: &mut App, ui: &mut egui::Ui, now: Option<&NowPlaying>, transport_
         app.actions.push(Action::ToggleWinampWindow);
     }
     let controls = ui.add_enabled_ui(adjustable, |ui| {
+        // Keep the same total width as the ordinary volume slider.
+        let width = if app.settings.marketplace.volume {
+            let (rect, _) = ui.allocate_exact_size(vec2(34.0, 16.0), Sense::hover());
+            ui.painter().text(
+                rect.right_center(),
+                egui::Align2::RIGHT_CENTER,
+                format!("{shown}%"),
+                theme::semibold(11.5),
+                palette.text,
+            );
+            52.0
+        } else {
+            92.0
+        };
         match thin_slider(
             ui,
             &palette,
             egui::Id::unique("volume-slider"),
             &gettext(app.locale, "Volume (%)"),
             shown as f32 / 100.0,
-            92.0,
+            width,
             Some(0.05),
         ) {
             SliderEvent::Dragging(value) => {

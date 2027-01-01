@@ -4119,7 +4119,26 @@ pub fn switch(ui: &mut Ui, _palette: &Palette, label: &str, on: &mut bool) -> eg
     response
 }
 
-/// The author's website, linked from the credit line.
+/// Links for this fork, separate from the upstream release history.
+pub const FORK_URL: &str = "https://github.com/tame-gg/spotifast";
+pub const TAME_URL: &str = "https://tame.gg/";
+
+/// The official white and gold wordmark has extra transparent space on
+/// the right. Give it the same dark ground in every colour scheme.
+pub fn tame_mark(ui: &Ui, rect: Rect) {
+    ui.painter()
+        .rect_filled(rect, 7, Color32::from_rgb(16, 17, 20));
+    egui::Image::new(egui::include_image!("../../assets/icons/tame-gg.png"))
+        .uv(Rect::from_min_max(pos2(0.0, 0.0), pos2(0.72, 1.0)))
+        .paint_at(
+            ui,
+            Rect::from_center_size(
+                rect.center() - vec2(0.0, 1.0),
+                vec2(rect.height() * 2.4, rect.height()),
+            ),
+        );
+}
+
 pub const AUTHOR_URL: &str = "https://paolino.me";
 
 /// "Built with love by Carmine Paolino", with the name linking to

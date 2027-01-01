@@ -1056,15 +1056,27 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
     let page = app.page().clone();
     let locale = app.locale;
     ui.add_space(4.0);
-    if nav_row(
-        ui,
-        &palette,
-        Icon::House,
-        &gettext(locale, "Home"),
-        page == Page::Home,
-    )
-    .clicked()
-    {
+    let home = gettext(locale, "Home");
+    let home_width =
+        crate::bidi::layout_line(ui.painter(), home.as_ref(), theme::bold(15.0), palette.text)
+            .size()
+            .x
+            + 54.0;
+    let width = ui.available_width();
+    let mut badge = None;
+    if width >= home_width + 84.0 {
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            ui.allocate_ui(vec2(width - 84.0, 40.0), |ui| {
+                if nav_row(ui, &palette, Icon::House, &home, page == Page::Home).clicked() {
+                    app.actions.push(Action::Open(Page::Home));
+                }
+            });
+            let (rect, _) = ui.allocate_exact_size(vec2(78.0, 28.0), Sense::hover());
+            badge = Some(rect);
+            super::widgets::tame_mark(ui, rect);
+        });
+    } else if nav_row(ui, &palette, Icon::House, &home, page == Page::Home).clicked() {
         app.actions.push(Action::Open(Page::Home));
     }
     if nav_row(
@@ -1077,6 +1089,27 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
     .clicked()
     {
         app.actions.push(Action::FocusSearch);
+    }
+    // Keep Home and Search adjacent in the keyboard navigation order.
+    if let Some(rect) = badge {
+        let button = ui.interact(rect, ui.scope_id().with("tame-marketplace"), Sense::click());
+        let label = gettext(locale, "Marketplace");
+        button.widget_info(|| {
+            egui::WidgetInfo::selected(
+                egui::Role::Button,
+                ui.is_enabled(),
+                page == Page::Marketplace,
+                format!("tame.gg {label}"),
+            )
+        });
+        theme::focus_ring(ui, &button);
+        if button
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(label.as_ref())
+            .clicked()
+        {
+            app.actions.push(Action::Open(Page::Marketplace));
+        }
     }
     ui.add_space(10.0);
     ui.painter().hline(

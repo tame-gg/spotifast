@@ -4629,7 +4629,7 @@ impl App {
                     self.refresh_queue(true);
                 }
             }
-            Page::Settings => {}
+            Page::Settings | Page::Marketplace => {}
         }
     }
 
@@ -7738,6 +7738,7 @@ impl App {
                 }
             }
             Page::Settings => self.refresh_autostart(),
+            Page::Marketplace => {}
         }
     }
 
@@ -16946,7 +16947,30 @@ impl App {
                     .retain(|key| !self.settings.pinned_contexts.contains(key));
                 self.mark_settings_dirty();
             }
+            Action::ImportPalette(scheme) => {
+                if !self.settings.marketplace.imports.contains(&scheme) {
+                    self.settings.marketplace.imports.push(scheme);
+                    self.mark_settings_dirty();
+                }
+            }
+            Action::RemovePalette(id) => {
+                self.settings.marketplace.remove(&id);
+                self.mark_settings_dirty();
+                ctx.set_theme(self.theme_preference());
+                self.apply_theme(ctx);
+            }
+            Action::ToggleAddon(item) => {
+                let palette = matches!(item, crate::marketplace::Item::Theme(_));
+                self.settings.marketplace.toggle(item);
+                self.mark_settings_dirty();
+                if palette {
+                    ctx.set_theme(self.theme_preference());
+                    self.apply_theme(ctx);
+                }
+                ctx.request_repaint();
+            }
             Action::SetTheme(choice) => {
+                self.settings.marketplace.clear_theme();
                 self.settings.theme = choice;
                 self.settings.custom_theme = None;
                 self.settings.custom_theme_cache = None;
@@ -16962,6 +16986,7 @@ impl App {
             }
             Action::SetCustomTheme(filename) => {
                 if let Some(theme) = self.custom_themes.find(&filename) {
+                    self.settings.marketplace.clear_theme();
                     self.settings.custom_theme_cache = Some(theme.clone());
                     self.settings.custom_theme = Some(filename);
                     self.mark_settings_dirty();

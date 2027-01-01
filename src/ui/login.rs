@@ -147,6 +147,13 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, connecting: bool) {
                         ui.ctx().request_repaint();
                     }
                 });
+            super::widgets::tame_mark(
+                ui,
+                Rect::from_center_size(
+                    pos2(rect.right() - 59.0, rect.bottom() - 30.0),
+                    egui::vec2(84.0, 30.0),
+                ),
+            );
             ui.painter().text(
                 pos2(rect.center().x, rect.bottom() - 24.0),
                 egui::Align2::CENTER_BOTTOM,

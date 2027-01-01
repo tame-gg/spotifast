@@ -11,11 +11,13 @@
 
 **A native Spotify client for Linux, macOS and Windows.**<br>Play music on your computer or control your phone and speakers with Spotify Connect.
 
-[Install](#install) · [Setup](#setup) · [Mini player](#mini-player) · [Guides](#guides)
+[Install](#install) · [Setup](#setup) · [Marketplace](MARKETPLACE.md) · [Mini player](#mini-player) · [Guides](#guides)
 
 </div>
 
 This is [tame.gg’s fork](https://tame.gg/projects/spotifast) of [Spotifast](https://github.com/crmne/spotifast) by Carmine Paolino. It’s built in Rust with [egui](https://www.egui.rs) and [fastframe](https://fastframe.dev).
+
+Click the **Spotifast badge beside Home** to open the [tame.gg Marketplace](MARKETPLACE.md). Choose Spicy Glow or Silk lyrics, apply a theme, import Spicetify colours or customize the player. The original Spotifast downloads and update feed do not include the marketplace.
 
 **Playback requires Spotify Premium.** Free accounts can browse and search with a [shared Client ID](https://spotifast.rocks/getting-started/#sign-in) from a Premium user.
 

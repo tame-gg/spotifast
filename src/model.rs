@@ -137,6 +137,7 @@ pub enum Page {
     /// seed's URI.
     Radio(String),
     Queue,
+    Marketplace,
     Settings,
 }
 
@@ -159,6 +160,7 @@ impl Page {
             Page::Show(id) => format!("show:{id}"),
             Page::Radio(seed) => format!("radio:{seed}"),
             Page::Queue => "queue".into(),
+            Page::Marketplace => "marketplace".into(),
             Page::Settings => "settings".into(),
         }
     }
@@ -175,6 +177,7 @@ impl Page {
             "podcasts" => Page::Podcasts,
             "episodes" => Page::Episodes,
             "queue" => Page::Queue,
+            "marketplace" => Page::Marketplace,
             "settings" => Page::Settings,
             other => {
                 let (kind, id) = other.split_once(':')?;
@@ -1590,6 +1593,9 @@ pub enum Action {
     DownloadUpdate,
     InstallUpdate,
     SettingsChanged,
+    ToggleAddon(crate::marketplace::Item),
+    ImportPalette(crate::marketplace::Scheme),
+    RemovePalette(String),
     SetTheme(crate::settings::ThemeChoice),
     /// Draw the interface in this language from the next frame on.
     SetLanguage(crate::settings::LanguageChoice),
