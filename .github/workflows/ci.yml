@@ -24,7 +24,7 @@ jobs:
   # the maintainer's approval. See CONTRIBUTING.md.
   policy:
     name: policy
-    runs-on: ubuntu-latest
+    runs-on: ${{ contains(fromJSON('["push","workflow_dispatch","schedule","release"]'), github.event_name) && fromJSON('["self-hosted","linux","beast"]') || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -63,7 +63,7 @@ jobs:
   # all-platforms label to a pull request, re-run all its jobs.
   scope:
     name: scope
-    runs-on: ubuntu-latest
+    runs-on: ${{ contains(fromJSON('["push","workflow_dispatch","schedule","release"]'), github.event_name) && fromJSON('["self-hosted","linux","beast"]') || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -86,7 +86,7 @@ jobs:
     name: quality
     needs: scope
     if: needs.scope.outputs.code == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ contains(fromJSON('["push","workflow_dispatch","schedule","release"]'), github.event_name) && fromJSON('["self-hosted","linux","beast"]') || 'ubuntu-latest' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -285,7 +285,7 @@ jobs:
     name: Nix package
     needs: scope
     if: needs.scope.outputs.code == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ contains(fromJSON('["push","workflow_dispatch","schedule","release"]'), github.event_name) && fromJSON('["self-hosted","linux","beast"]') || 'ubuntu-latest' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -319,7 +319,7 @@ jobs:
 
   docs:
     name: docs
-    runs-on: ubuntu-latest
+    runs-on: ${{ contains(fromJSON('["push","workflow_dispatch","schedule","release"]'), github.event_name) && fromJSON('["self-hosted","linux","beast"]') || 'ubuntu-latest' }}
     timeout-minutes: 15
     # Pull requests and the merge queue check that the docs build; the Docs
     # workflow builds and deploys them from main.

@@ -106,7 +106,7 @@ jobs:
   appimage:
     name: AppImage (${{ matrix.os }})
     if: ${{ !contains(inputs.version, '-') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ contains(fromJSON('["push","workflow_dispatch","schedule","release"]'), github.event_name) && (matrix.os == 'ubuntu-24.04' && fromJSON('["self-hosted","linux","beast"]') || matrix.os) || matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -171,7 +171,7 @@ jobs:
   installation:
     name: Install (${{ matrix.os }}, ${{ matrix.image }})
     needs: packaging
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ contains(fromJSON('["push","workflow_dispatch","schedule","release"]'), github.event_name) && (matrix.os == 'ubuntu-24.04' && fromJSON('["self-hosted","linux","beast"]') || matrix.os) || matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false

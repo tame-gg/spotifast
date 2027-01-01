@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   discover:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, beast]
     outputs:
       matrix: ${{ steps.reports.outputs.matrix }}
       has_reports: ${{ steps.reports.outputs.has_reports }}
@@ -56,7 +56,7 @@ jobs:
   assess:
     needs: discover
     if: needs.discover.outputs.has_reports == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, beast]
     timeout-minutes: 10
     strategy:
       fail-fast: false
