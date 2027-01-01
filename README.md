@@ -32,6 +32,20 @@ https://github.com/user-attachments/assets/a5f669ce-b3b7-4f8e-9933-976a78876c7e
 
 ## Install
 
+### macOS with Homebrew
+
+The [tame.gg tap](https://github.com/tame-gg/homebrew-tap#install-spotifast) installs Spotifast.app and the `spotifast` command on Apple silicon and Intel Macs.
+
+```sh
+brew tap tame-gg/tap
+brew trust --cask tame-gg/tap/spotifast
+brew install --cask tame-gg/tap/spotifast
+```
+
+The [0.19.0 build](https://github.com/tame-gg/homebrew-tap/releases/tag/spotifast-0.19.0) is ad-hoc signed and has not been notarized by Apple. If macOS blocks the first launch, [review the app in Privacy & Security](https://support.apple.com/guide/mac-help/mh40616/mac).
+
+### Build from source
+
 Install Rust 1.98 or later and the [build tools for your platform](docs/_guide/getting-started.md#build-from-source). Use this repository’s URL to install the **tame.gg fork**.
 
 ```sh
