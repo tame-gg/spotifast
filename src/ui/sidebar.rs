@@ -1064,17 +1064,24 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
             + 54.0;
     let width = ui.available_width();
     let mut badge = None;
-    if width >= home_width + 84.0 {
+    let badge_width = (width - home_width - 6.0).min(104.0);
+    if badge_width >= 74.0 {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
-            ui.allocate_ui(vec2(width - 84.0, 40.0), |ui| {
+            ui.allocate_ui(vec2(width - badge_width - 6.0, 40.0), |ui| {
                 if nav_row(ui, &palette, Icon::House, &home, page == Page::Home).clicked() {
                     app.actions.push(Action::Open(Page::Home));
                 }
             });
-            let (rect, _) = ui.allocate_exact_size(vec2(78.0, 28.0), Sense::hover());
+            let (rect, _) = ui.allocate_exact_size(
+                vec2(badge_width, badge_width * 30.0 / 104.0),
+                Sense::hover(),
+            );
             badge = Some(rect);
-            super::widgets::tame_mark(ui, rect);
+            egui::Image::new(egui::include_image!(
+                "../../assets/icons/spotifast-badge.svg"
+            ))
+            .paint_at(ui, rect);
         });
     } else if nav_row(ui, &palette, Icon::House, &home, page == Page::Home).clicked() {
         app.actions.push(Action::Open(Page::Home));
@@ -1099,7 +1106,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                 egui::Role::Button,
                 ui.is_enabled(),
                 page == Page::Marketplace,
-                format!("tame.gg {label}"),
+                format!("tame.gg Spotifast {label}"),
             )
         });
         theme::focus_ring(ui, &button);

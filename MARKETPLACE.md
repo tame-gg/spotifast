@@ -1,6 +1,6 @@
 # Marketplace
 
-In the tame.gg edition, click **tame.gg** beside Home, choose **Marketplace**
+In the tame.gg edition, click the **Spotifast** badge beside Home, choose **Marketplace**
 in the account menu, or find it in the command palette. Use **Active** to see
 your selections. All bundled items work offline. Your choices are saved in
 the `marketplace` section of `settings.json` on this computer.

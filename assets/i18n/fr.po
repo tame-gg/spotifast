@@ -6,7 +6,7 @@ msgstr ""
 "Project-Id-Version: Spotifast\n"
 "Report-Msgid-Bugs-To: https://github.com/crmne/spotifast/issues/new?"
 "template=translation.yml\n"
-"POT-Creation-Date: 2026-12-31 23:36-0500\n"
+"POT-Creation-Date: 2026-12-31 23:39-0500\n"
 "PO-Revision-Date: 2026-09-09 13:30+0000\n"
 "Last-Translator: Spotifast contributors\n"
 "Language-Team: French\n"
@@ -80,74 +80,74 @@ msgstr "Playlist • {owner}"
 msgid "Home"
 msgstr "Accueil"
 
-#: src/ui/sidebar.rs:1086 src/app.rs:11348 src/app.rs:11382 src/ui/keys.rs:374
+#: src/ui/sidebar.rs:1093 src/app.rs:11348 src/app.rs:11382 src/ui/keys.rs:374
 #: src/ui/palette.rs:124
 msgid "Search"
 msgstr "Rechercher"
 
-#: src/ui/sidebar.rs:1096 src/ui/marketplace.rs:110 src/ui/settings.rs:1387
+#: src/ui/sidebar.rs:1103 src/ui/marketplace.rs:110 src/ui/settings.rs:1387
 #: src/ui/palette.rs:135 src/ui/topbar.rs:608
 msgid "Marketplace"
 msgstr "Boutique"
 
-#: src/ui/sidebar.rs:1146
+#: src/ui/sidebar.rs:1153
 msgid "Hide sidebar (Ctrl+B)"
 msgstr "Masquer la barre latérale (Ctrl+B)"
 
-#: src/ui/sidebar.rs:1147
+#: src/ui/sidebar.rs:1154
 msgid "Hide sidebar (Cmd+B)"
 msgstr "Masquer la barre latérale (Cmd+B)"
 
-#: src/ui/sidebar.rs:1156
+#: src/ui/sidebar.rs:1163
 msgid "Show as list"
 msgstr "Afficher sous forme de liste"
 
-#: src/ui/sidebar.rs:1158
+#: src/ui/sidebar.rs:1165
 msgid "Show as grid"
 msgstr "Afficher sous forme de grille"
 
-#: src/ui/sidebar.rs:1171
+#: src/ui/sidebar.rs:1178
 msgid "Create a playlist"
 msgstr "Créer une playlist"
 
-#: src/ui/sidebar.rs:1187
+#: src/ui/sidebar.rs:1194
 msgid "Search Your Library"
 msgstr "Rechercher dans la bibliothèque"
 
-#: src/ui/sidebar.rs:1203
+#: src/ui/sidebar.rs:1210
 msgid "Library"
 msgstr "Bibliothèque"
 
-#: src/ui/sidebar.rs:1223 src/app.rs:11313 src/model.rs:925
+#: src/ui/sidebar.rs:1230 src/app.rs:11313 src/model.rs:925
 #: src/ui/search.rs:683
 msgid "Playlists"
 msgstr "Playlists"
 
-#: src/ui/sidebar.rs:1224 src/model.rs:924 src/model.rs:1095
+#: src/ui/sidebar.rs:1231 src/model.rs:924 src/model.rs:1095
 #: src/ui/library.rs:17 src/ui/palette.rs:131 src/ui/search.rs:610
 msgid "Albums"
 msgstr "Albums"
 
-#: src/ui/sidebar.rs:1225 src/model.rs:923 src/ui/library.rs:22
+#: src/ui/sidebar.rs:1232 src/model.rs:923 src/ui/library.rs:22
 #: src/ui/palette.rs:132 src/ui/search.rs:535
 msgid "Artists"
 msgstr "Artistes"
 
-#: src/ui/sidebar.rs:1226 src/model.rs:926 src/ui/library.rs:27
+#: src/ui/sidebar.rs:1233 src/model.rs:926 src/ui/library.rs:27
 #: src/ui/palette.rs:133 src/ui/search.rs:734
 msgid "Podcasts"
 msgstr "Podcasts"
 
 #. Translators: Library filter for playlists created by the signed-in user.
-#: src/ui/sidebar.rs:1239
+#: src/ui/sidebar.rs:1246
 msgid "By You"
 msgstr "Par vous"
 
-#: src/ui/sidebar.rs:1262
+#: src/ui/sidebar.rs:1269
 msgid "Search in Your Library"
 msgstr "Rechercher dans votre bibliothèque"
 
-#: src/ui/sidebar.rs:1366 src/ui/widgets.rs:1564 src/app.rs:5056
+#: src/ui/sidebar.rs:1373 src/ui/widgets.rs:1564 src/app.rs:5056
 #: src/ui/artist.rs:293 src/ui/artist.rs:781 src/ui/home.rs:822
 #: src/ui/library.rs:113 src/ui/search.rs:168 src/ui/search.rs:499
 #: src/ui/winamp/playlist.rs:751
@@ -155,34 +155,34 @@ msgid "Artist"
 msgstr "Artiste"
 
 #. Translators: {publisher} is the podcast's publisher.
-#: src/ui/sidebar.rs:1401 src/ui/search.rs:262
+#: src/ui/sidebar.rs:1408 src/ui/search.rs:262
 #, rust-format
 msgid "Podcast • {publisher}"
 msgstr "Podcast • {publisher}"
 
-#: src/ui/sidebar.rs:1459 src/app.rs:12790
+#: src/ui/sidebar.rs:1466 src/app.rs:12790
 msgid "Nothing here yet."
 msgstr "Rien pour l’instant."
 
-#: src/ui/sidebar.rs:1461
+#: src/ui/sidebar.rs:1468
 msgid "No matches."
 msgstr "Aucun résultat."
 
-#: src/ui/sidebar.rs:2099
+#: src/ui/sidebar.rs:2106
 msgid "Sort by recently played"
 msgstr "Trier par écoute récente"
 
-#: src/ui/sidebar.rs:2118 src/ui/player_bar.rs:909 src/ui/widgets.rs:1652
+#: src/ui/sidebar.rs:2125 src/ui/player_bar.rs:909 src/ui/widgets.rs:1652
 #: src/ui/artist.rs:863 src/ui/collection.rs:384 src/ui/new_releases.rs:117
 #: src/ui/prerelease.rs:373 src/ui/search.rs:417 src/ui/show.rs:396
 msgid "Play"
 msgstr "Lire"
 
-#: src/ui/sidebar.rs:2136
+#: src/ui/sidebar.rs:2143
 msgid "Unpin"
 msgstr "Désépingler"
 
-#: src/ui/sidebar.rs:2138
+#: src/ui/sidebar.rs:2145
 msgid "Pin to top"
 msgstr "Épingler en haut"
 
